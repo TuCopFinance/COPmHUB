@@ -28,42 +28,42 @@ const WDR = "wdr_[0-9a-hjkmnp-tv-z]{26}";
 const DEP = "dep_[0-9a-hjkmnp-tv-z]{26}";
 
 export const RAMP_ROUTES: readonly RampRoute[] = [
-  { method: "POST", pattern: /^v1\/sessions\/email-otp$/, session: "none", idempotent: false },
-  { method: "POST", pattern: /^v1\/sessions\/email-otp\/verify$/, session: "issue", idempotent: false },
+  { method: "POST", pattern: /^direct\/sessions\/email-otp$/, session: "none", idempotent: false },
+  { method: "POST", pattern: /^direct\/sessions\/email-otp\/verify$/, session: "issue", idempotent: false },
   {
     method: "GET",
-    pattern: /^v1\/document-types$/,
+    pattern: /^direct\/document-types$/,
     session: "none",
     idempotent: false,
     query: ["country", "party_type"],
   },
-  { method: "GET", pattern: /^v1\/parties\/me$/, session: "use", idempotent: false },
-  { method: "POST", pattern: /^v1\/parties$/, session: "use", idempotent: true },
+  { method: "GET", pattern: /^direct\/parties\/me$/, session: "use", idempotent: false },
+  { method: "POST", pattern: /^direct\/parties$/, session: "use", idempotent: true },
   // include_disabled=true also lists the keys the person removed.
   {
     method: "GET",
-    pattern: /^v1\/destinations$/,
+    pattern: /^direct\/destinations$/,
     session: "use",
     idempotent: false,
     query: ["include_disabled"],
   },
-  { method: "POST", pattern: /^v1\/destinations$/, session: "use", idempotent: true },
-  { method: "GET", pattern: new RegExp(`^v1/destinations/${DST}$`, "i"), session: "use", idempotent: false },
+  { method: "POST", pattern: /^direct\/destinations$/, session: "use", idempotent: true },
+  { method: "GET", pattern: new RegExp(`^direct/destinations/${DST}$`, "i"), session: "use", idempotent: false },
   // Removes the person's own key, here and at the provider. The ramp refuses
   // it (409 destination_in_use) while the key has an active address.
-  { method: "DELETE", pattern: new RegExp(`^v1/destinations/${DST}$`, "i"), session: "use", idempotent: false },
-  { method: "GET", pattern: /^v1\/withdrawals$/, session: "use", idempotent: false },
-  { method: "POST", pattern: /^v1\/withdrawals$/, session: "use", idempotent: true },
+  { method: "DELETE", pattern: new RegExp(`^direct/destinations/${DST}$`, "i"), session: "use", idempotent: false },
+  { method: "GET", pattern: /^direct\/withdrawals$/, session: "use", idempotent: false },
+  { method: "POST", pattern: /^direct\/withdrawals$/, session: "use", idempotent: true },
   // The address with its payouts.
-  { method: "GET", pattern: new RegExp(`^v1/withdrawals/${WDR}$`, "i"), session: "use", idempotent: false },
-  // Disables an address. POST /v1/withdrawals with its key re-enables it.
-  { method: "DELETE", pattern: new RegExp(`^v1/withdrawals/${WDR}$`, "i"), session: "use", idempotent: false },
+  { method: "GET", pattern: new RegExp(`^direct/withdrawals/${WDR}$`, "i"), session: "use", idempotent: false },
+  // Disables an address. POST /direct/withdrawals with its key re-enables it.
+  { method: "DELETE", pattern: new RegExp(`^direct/withdrawals/${WDR}$`, "i"), session: "use", idempotent: false },
   // How much USDC to send so a given amount of pesos arrives. Only a price.
-  { method: "POST", pattern: /^v1\/quotes$/, session: "use", idempotent: true },
-  { method: "GET", pattern: /^v1\/deposits$/, session: "use", idempotent: false },
-  { method: "POST", pattern: /^v1\/deposits$/, session: "use", idempotent: true },
+  { method: "POST", pattern: /^direct\/quotes$/, session: "use", idempotent: true },
+  { method: "GET", pattern: /^direct\/deposits$/, session: "use", idempotent: false },
+  { method: "POST", pattern: /^direct\/deposits$/, session: "use", idempotent: true },
   // The deposit account with its activity.
-  { method: "GET", pattern: new RegExp(`^v1/deposits/${DEP}$`, "i"), session: "use", idempotent: false },
+  { method: "GET", pattern: new RegExp(`^direct/deposits/${DEP}$`, "i"), session: "use", idempotent: false },
 ];
 
 /** The route for a request, or null when it is not allowed. */

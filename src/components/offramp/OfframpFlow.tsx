@@ -86,12 +86,12 @@ export function OfframpFlow({
   // in but not registered with TuCOP Ramp yet.
   const refresh = useCallback(async (): Promise<void> => {
     try {
-      const { data } = await ramp<{ party: Party }>("GET", "v1/parties/me");
+      const { data } = await ramp<{ party: Party }>("GET", "direct/parties/me");
       setParty(data.party);
       setStage(stageOf(data.party));
     } catch (cause) {
       // party_not_linked: the person withdrew consent to this app. Giving it
-      // again in "Tus datos" links the party back (POST /v1/parties, 200).
+      // again in "Tus datos" links the party back (POST /direct/parties, 200).
       if (
         cause instanceof RampError &&
         (cause.code === "party_required" || cause.code === "party_not_linked")
@@ -145,7 +145,7 @@ export function OfframpFlow({
     let active = true;
     ramp<{ document_types: DocumentType[] }>(
       "GET",
-      "v1/document-types?country=COL&party_type=individual",
+      "direct/document-types?country=COL&party_type=individual",
     ).then(
       ({ data }) => {
         const offered = data.document_types.filter((d) => isOfferedDocument(d.code));
@@ -256,14 +256,14 @@ export function OfframpFlow({
 
   const sendCode = () =>
     run(async () => {
-      await ramp("POST", "v1/sessions/email-otp", { email: email.trim() });
+      await ramp("POST", "direct/sessions/email-otp", { email: email.trim() });
       setCodeSent(true);
       setNotice("Te enviamos un código de 6 dígitos. Revisa también el spam.");
     });
 
   const verify = () =>
     run(async () => {
-      await ramp("POST", "v1/sessions/email-otp/verify", { email: email.trim(), code });
+      await ramp("POST", "direct/sessions/email-otp/verify", { email: email.trim(), code });
       markOfframpPopupSeen();
       setCodeSent(false);
       setCode("");
@@ -274,7 +274,7 @@ export function OfframpFlow({
 
   const register = () =>
     run(async () => {
-      const { data } = await ramp<{ party: Party }>("POST", "v1/parties", {
+      const { data } = await ramp<{ party: Party }>("POST", "direct/parties", {
         type: "individual",
         country: "COL",
         legal_name: fullName.trim(),
@@ -511,6 +511,7 @@ export function OfframpFlow({
 
               {step === "terms" && party.links.tos ? (
                 <BridgeStep
+                  key="terms"
                   title="1. Acepta los términos de Bridge"
                   body="La página de Bridge está en inglés. Al pulsar “Accept” aceptas sus Términos de Servicio y su Política de Privacidad."
                   frameTitle="Términos de Bridge"
@@ -519,6 +520,7 @@ export function OfframpFlow({
                   linkLabel="Aceptar términos"
                   help="¿No carga?"
                   height={480}
+                  holdFrame
                   sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
                   onOpenTab={() => setOpenedBridge(true)}
                 />
@@ -526,6 +528,7 @@ export function OfframpFlow({
 
               {(step === "identity" || step === "cop") && party.links.kyc ? (
                 <BridgeStep
+                  key={step}
                   title={
                     step === "cop"
                       ? "3. Completa tu habilitación para Colombia"
@@ -546,6 +549,9 @@ export function OfframpFlow({
                   linkLabel={step === "cop" ? "Completar habilitación" : "Verificar identidad"}
                   help="¿No carga o no te deja usar la cámara?"
                   height={680}
+                  // Until the person starts there is nothing to lose: follow the
+                  // newest link, so it is never an old one when they do.
+                  holdFrame={step === "cop" || party.status.kyc !== "not_started"}
                   allow="camera"
                   sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-top-navigation-by-user-activation"
                   onOpenTab={() => setOpenedBridge(true)}

@@ -15,7 +15,7 @@ export const OFFRAMP_RETURN_URL = "https://digitalcop.shop/offramp";
 /** Version of the consent text in the "Tus datos" step. Change it with the text. */
 export const CONSENT_VERSION = "digitalcop-2026-10-11";
 
-/** Stage from GET /v1/parties/me. TuCOPRamp, reading Bridge, is the source of truth. */
+/** Stage from GET /direct/parties/me. TuCOPRamp, reading Bridge, is the source of truth. */
 export function stageOf(party: Party): Stage {
   const cop = party.status.endorsements.find((e) => e.name === "cop")?.status;
   if (party.status.kyc === "rejected") return "rejected";

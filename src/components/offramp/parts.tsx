@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { normalizeBreBKey } from "@/lib/offramp/breb";
 import { primaryClass } from "@/components/offramp/ui";
 
@@ -7,6 +8,11 @@ import { primaryClass } from "@/components/offramp/ui";
  * One of Bridge's pages inside the form. When the link is not one this site
  * can frame, or the frame does not load for the person, the same page opens
  * in a new tab as it always did.
+ *
+ * The ramp replaces these links while the step is open, and a frame whose
+ * address changes starts over. With `holdFrame` the frame keeps the address it
+ * has, so a poll never reloads a page the person is filling in; the new-tab
+ * link is always the latest. Give each step its own `key`.
  */
 export function BridgeStep({
   title,
@@ -19,6 +25,7 @@ export function BridgeStep({
   height,
   sandbox,
   allow,
+  holdFrame,
   onOpenTab,
 }: {
   title: string;
@@ -31,16 +38,20 @@ export function BridgeStep({
   height: number;
   sandbox: string;
   allow?: string;
+  holdFrame: boolean;
   onOpenTab: () => void;
 }) {
+  const [heldSrc, setHeldSrc] = useState(src);
+  if (!holdFrame && heldSrc !== src) setHeldSrc(src);
+  const frameSrc = holdFrame ? heldSrc : src;
   return (
     <section className="mt-6">
       <h3 className="text-base font-extrabold tracking-tight text-ink">{title}</h3>
       <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted">{body}</p>
-      {src ? (
+      {frameSrc ? (
         <>
           <iframe
-            src={src}
+            src={frameSrc}
             title={frameTitle}
             allow={allow}
             sandbox={sandbox}

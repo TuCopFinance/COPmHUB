@@ -93,6 +93,8 @@ describe("off-ramp error messages", () => {
       "destination_not_verified",
       "rate_limited_email",
       "email_not_sent",
+      "withdraw_limit_exceeded",
+      "withdraw_limit_reached",
     ]) {
       expect(offrampErrorMessage(code)).not.toBe(GENERIC_ERROR);
     }

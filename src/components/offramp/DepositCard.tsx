@@ -33,7 +33,7 @@ export function DepositCard({ onSessionExpired }: { onSessionExpired: () => void
 
   useEffect(() => {
     let active = true;
-    ramp<{ data: Deposit[] }>("GET", "v1/deposits").then(
+    ramp<{ data: Deposit[] }>("GET", "direct/deposits").then(
       ({ data }) => active && setDeposits(data.data),
       (cause) => {
         if (!active) return;
@@ -50,7 +50,10 @@ export function DepositCard({ onSessionExpired }: { onSessionExpired: () => void
     setBusy(true);
     setError(null);
     try {
-      const { data } = await ramp<Deposit>("POST", "v1/deposits", { wallet_address: wallet });
+      const { data } = await ramp<Deposit>("POST", "direct/deposits", {
+        chain: "celo",
+        wallet_address: wallet,
+      });
       track("onramp_activated", { section: "offramp" });
       setDeposits((list) => [data, ...(list ?? []).filter((d) => d.id !== data.id)]);
     } catch (cause) {
@@ -164,7 +167,7 @@ function DepositHistory({ depositId }: { depositId: string }) {
 
   useEffect(() => {
     let active = true;
-    ramp<Deposit>("GET", `v1/deposits/${depositId}`).then(
+    ramp<Deposit>("GET", `direct/deposits/${depositId}`).then(
       ({ data }) => active && setEvents(data.events ?? []),
       () => active && setEvents([]),
     );

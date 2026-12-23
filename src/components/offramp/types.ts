@@ -52,7 +52,7 @@ export type Withdrawal = {
   settlement_time?: SettlementTime | null;
   disabled_at?: string | null;
   created_at?: string;
-  /** Most recent first. Only on GET /v1/withdrawals/{id}. */
+  /** Most recent first. Only on GET /direct/withdrawals/{id}. */
   payouts?: Payout[];
 };
 
@@ -91,7 +91,7 @@ export type Deposit = {
   };
   destination: { address: string; chain: string; asset: string; token_contract: string };
   fee_bps: number;
-  /** The provider's activity, most recent first. Only on GET /v1/deposits/{id}. */
+  /** The provider's activity, most recent first. Only on GET /direct/deposits/{id}. */
   events?: DepositEvent[];
 };
 

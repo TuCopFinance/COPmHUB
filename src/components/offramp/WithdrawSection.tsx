@@ -26,9 +26,10 @@ import {
   secondaryClass,
 } from "@/components/offramp/ui";
 
-// The Bre-B directory answers in about a minute.
-const POLL_MS = 4000;
-const POLL_LIMIT_MS = 3 * 60 * 1000;
+// The Bre-B directory answers in about a minute. When the ramp has to ask it
+// again, a key can stay pending for up to about 10.
+const POLL_MS = 5000;
+const POLL_LIMIT_MS = 10 * 60 * 1000;
 
 /**
  * Off-ramp for a verified person: their own Bre-B keys (up to
@@ -67,8 +68,8 @@ export function WithdrawSection({
   const load = useCallback(async () => {
     try {
       const [dst, wdr] = await Promise.all([
-        ramp<{ data: Destination[] }>("GET", "v1/destinations?include_disabled=true"),
-        ramp<{ data: Withdrawal[] }>("GET", "v1/withdrawals"),
+        ramp<{ data: Destination[] }>("GET", "direct/destinations?include_disabled=true"),
+        ramp<{ data: Withdrawal[] }>("GET", "direct/withdrawals"),
       ]);
       setDestinations(dst.data.data);
       setWithdrawals(wdr.data.data);
@@ -116,7 +117,7 @@ export function WithdrawSection({
       }
       try {
         for (const id of ids) {
-          const { data } = await ramp<Destination>("GET", `v1/destinations/${id}`);
+          const { data } = await ramp<Destination>("GET", `direct/destinations/${id}`);
           if (data.status === "pending") continue;
           if (data.status === "rejected") {
             setRejected(data);
@@ -147,7 +148,7 @@ export function WithdrawSection({
     run(async () => {
       const key = normalizeBreBKey(breBKey);
       setBreBKey(key);
-      const { data } = await ramp<Destination>("POST", "v1/destinations", {
+      const { data } = await ramp<Destination>("POST", "direct/destinations", {
         ownership: "first_party",
         bre_b_key: key,
       });
@@ -164,7 +165,7 @@ export function WithdrawSection({
   // Not allowed while the key has an active address (409 destination_in_use).
   const removeKey = (id: string) =>
     run(async () => {
-      await ramp<null>("DELETE", `v1/destinations/${id}`);
+      await ramp<null>("DELETE", `direct/destinations/${id}`);
       track("offramp_key_removed", { section: "offramp" });
       setRejected(null);
       await load();
@@ -172,7 +173,7 @@ export function WithdrawSection({
 
   const createWithdrawal = (destinationId: string, returnAddress: string) =>
     run(async () => {
-      const { data } = await ramp<Withdrawal>("POST", "v1/withdrawals", {
+      const { data } = await ramp<Withdrawal>("POST", "direct/withdrawals", {
         destination_id: destinationId,
         return_address: returnAddress,
       });
@@ -183,7 +184,7 @@ export function WithdrawSection({
   // Re-enables the same address; it keeps its return wallet.
   const enableWithdrawal = (destinationId: string) =>
     run(async () => {
-      const { data } = await ramp<Withdrawal>("POST", "v1/withdrawals", {
+      const { data } = await ramp<Withdrawal>("POST", "direct/withdrawals", {
         destination_id: destinationId,
       });
       track("offramp_address_enabled", { section: "offramp" });
@@ -192,7 +193,7 @@ export function WithdrawSection({
 
   const disableWithdrawal = (id: string) =>
     run(async () => {
-      const { data } = await ramp<Withdrawal>("DELETE", `v1/withdrawals/${id}`);
+      const { data } = await ramp<Withdrawal>("DELETE", `direct/withdrawals/${id}`);
       track("offramp_address_disabled", { section: "offramp" });
       upsertWithdrawal(data);
     });

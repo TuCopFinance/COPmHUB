@@ -38,6 +38,7 @@ const MESSAGES: Record<string, string> = {
     "Esa llave tiene una dirección de liquidación activa. Deshabilita la dirección antes de quitar la llave.",
   destination_limit_reached:
     "Llegaste al máximo de llaves Bre-B activas. Quita una para agregar otra.",
+  destination_conflict: "Esa llave se está registrando en este momento. Intenta de nuevo.",
   // Wallet
   invalid_wallet_address: "Esa dirección de billetera no es válida.",
   invalid_return_address: "Esa dirección de billetera no es válida.",
@@ -45,6 +46,11 @@ const MESSAGES: Record<string, string> = {
   return_address_required: "Escribe la dirección de tu billetera en la red Celo.",
   // Quote and payouts
   amount_below_minimum: "El monto es menor al mínimo por envío.",
+  withdraw_limit_exceeded: "El monto supera el límite de retiro. Prueba con uno menor.",
+  withdraw_limit_reached:
+    "Por ahora no se pueden activar más direcciones: se alcanzó el límite de retiros. Intenta más tarde.",
+  deposit_limit_reached:
+    "Por ahora no se pueden crear más llaves de compra: se alcanzó el límite. Intenta más tarde.",
   amount_not_settleable: "Escribe el monto en pesos enteros.",
   invalid_amount: "Escribe un monto válido en pesos.",
   rate_unavailable: "No pudimos consultar la tasa de cambio. Intenta de nuevo en unos minutos.",
@@ -90,7 +96,7 @@ export function isOfferedDocument(code: string): boolean {
   return code.toUpperCase() !== "TI";
 }
 
-/** Used until GET /v1/document-types answers, or if it does not. */
+/** Used until GET /direct/document-types answers, or if it does not. */
 export const DOCUMENT_TYPES = [
   { value: "CC", label: DOCUMENT_LABELS.CC },
   { value: "CE", label: DOCUMENT_LABELS.CE },
@@ -103,5 +109,7 @@ export const DESTINATION_REJECTION: Record<string, string> = {
   directory_no_match: "El directorio Bre-B no encontró esa llave.",
   holder_name_mismatch: "La cuenta de esa llave no está a tu nombre.",
   holder_document_mismatch: "La cuenta de esa llave no está a tu número de documento.",
-  verification_timeout: "El banco no respondió a tiempo.",
+  verification_timeout: "El banco no respondió a tiempo. Intenta de nuevo en unos minutos.",
+  directory_unavailable:
+    "El directorio Bre-B no respondió. Intenta de nuevo en unos minutos.",
 };

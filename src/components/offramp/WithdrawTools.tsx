@@ -65,10 +65,10 @@ export function QuoteCalculator({
     setBusy(true);
     setError(null);
     try {
-      const { data } = await ramp<Quote>("POST", "v1/quotes", {
+      const { data } = await ramp<Quote>("POST", "direct/quotes", {
         product: "withdraw",
         destination_id: withdrawal.destination_id,
-        amount_cop: { amount: `${value}.00`, asset: "COP" },
+        destination_amount: { amount: `${value}.00`, asset: "COP" },
       });
       setQuote(data);
     } catch (cause) {
@@ -144,7 +144,7 @@ export function PayoutList({
 
   useEffect(() => {
     let active = true;
-    ramp<Withdrawal>("GET", `v1/withdrawals/${withdrawalId}`).then(
+    ramp<Withdrawal>("GET", `direct/withdrawals/${withdrawalId}`).then(
       ({ data }) => active && setPayouts(data.payouts ?? []),
       (cause) => {
         if (!active) return;

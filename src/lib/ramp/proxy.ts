@@ -214,7 +214,7 @@ export type SignOutRequest = Pick<
 
 /**
  * Signs the person out: revokes the party session at TuCOPRamp
- * (DELETE /v1/sessions/current), then drops the cookie. The cookie is dropped
+ * (DELETE /direct/sessions/current), then drops the cookie. The cookie is dropped
  * even when the ramp cannot be reached; a session left behind expires on its
  * own within the hour.
  */
@@ -243,7 +243,7 @@ export async function signOutRampSession(
   const clientIp = clientAddress(req.clientIp);
   if (clientIp) headers["X-TuCOPRamp-Client-IP"] = clientIp;
   try {
-    const upstream = await deps.fetch(`${deps.config.apiUrl}/v1/sessions/current`, {
+    const upstream = await deps.fetch(`${deps.config.apiUrl}/direct/sessions/current`, {
       method: "DELETE",
       headers,
       cache: "no-store",
@@ -254,7 +254,7 @@ export async function signOutRampSession(
       console.error("[api:ramp] session revoke refused", { status: upstream.status });
     }
   } catch {
-    console.error("[api:ramp] upstream unreachable", { path: "v1/sessions/current" });
+    console.error("[api:ramp] upstream unreachable", { path: "direct/sessions/current" });
   }
   return signedOut;
 }

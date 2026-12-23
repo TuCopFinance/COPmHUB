@@ -16,7 +16,7 @@ const WDR = "wdr_01j9z3k8q2m4n6p8r0s2t4v6w8";
 function request(over: Partial<ProxyRequest> = {}): ProxyRequest {
   return {
     method: "GET",
-    segments: ["v1", "parties", "me"],
+    segments: ["direct", "parties", "me"],
     search: new URLSearchParams(),
     body: null,
     sessionToken: "tps_session",
@@ -54,46 +54,48 @@ function sent(fetchImpl: ReturnType<typeof upstream>) {
 
 describe("ramp allowlist", () => {
   it("allows only the calls the form makes", () => {
-    expect(matchRampRoute("POST", ["v1", "sessions", "email-otp"])).not.toBeNull();
-    expect(matchRampRoute("POST", ["v1", "sessions", "email-otp", "verify"])).not.toBeNull();
-    expect(matchRampRoute("GET", ["v1", "parties", "me"])).not.toBeNull();
-    expect(matchRampRoute("POST", ["v1", "parties"])).not.toBeNull();
-    expect(matchRampRoute("GET", ["v1", "destinations", DST])).not.toBeNull();
-    expect(matchRampRoute("DELETE", ["v1", "destinations", DST])?.idempotent).toBe(false);
-    expect(matchRampRoute("GET", ["v1", "deposits", "dep_01j9z3k8q2m4n6p8r0s2t4v6w8"])).not.toBeNull();
-    expect(matchRampRoute("POST", ["v1", "withdrawals"])).not.toBeNull();
-    expect(matchRampRoute("POST", ["v1", "deposits"])).not.toBeNull();
-    expect(matchRampRoute("GET", ["v1", "withdrawals", WDR])).not.toBeNull();
-    expect(matchRampRoute("POST", ["v1", "quotes"])?.idempotent).toBe(true);
-    expect(matchRampRoute("DELETE", ["v1", "withdrawals", WDR])?.idempotent).toBe(false);
+    expect(matchRampRoute("POST", ["direct", "sessions", "email-otp"])).not.toBeNull();
+    expect(matchRampRoute("POST", ["direct", "sessions", "email-otp", "verify"])).not.toBeNull();
+    expect(matchRampRoute("GET", ["direct", "parties", "me"])).not.toBeNull();
+    expect(matchRampRoute("POST", ["direct", "parties"])).not.toBeNull();
+    expect(matchRampRoute("GET", ["direct", "destinations", DST])).not.toBeNull();
+    expect(matchRampRoute("DELETE", ["direct", "destinations", DST])?.idempotent).toBe(false);
+    expect(matchRampRoute("GET", ["direct", "deposits", "dep_01j9z3k8q2m4n6p8r0s2t4v6w8"])).not.toBeNull();
+    expect(matchRampRoute("POST", ["direct", "withdrawals"])).not.toBeNull();
+    expect(matchRampRoute("POST", ["direct", "deposits"])).not.toBeNull();
+    expect(matchRampRoute("GET", ["direct", "withdrawals", WDR])).not.toBeNull();
+    expect(matchRampRoute("POST", ["direct", "quotes"])?.idempotent).toBe(true);
+    expect(matchRampRoute("DELETE", ["direct", "withdrawals", WDR])?.idempotent).toBe(false);
   });
 
   it("refuses everything else", () => {
-    expect(matchRampRoute("GET", ["v1", "consumer"])).toBeNull();
-    expect(matchRampRoute("POST", ["v1", "payments"])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "prereg", "me"])).toBeNull();
-    expect(matchRampRoute("POST", ["v1", "destinations", DST, "confirm"])).toBeNull();
-    expect(matchRampRoute("DELETE", ["v1", "withdrawals"])).toBeNull();
-    expect(matchRampRoute("DELETE", ["v1", "deposits", "dep_01j9z3k8q2m4n6p8r0s2t4v6w8"])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "parties"])).toBeNull();
-    expect(matchRampRoute("POST", ["v1", "parties", "me"])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "destinations", "dst_bad"])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "destinations", "..", "consumer"])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "parties%2Fme"])).toBeNull();
-    expect(matchRampRoute("GET", ["v1/parties/me"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "consumer"])).toBeNull();
+    // The ramp removed /v1.
+    expect(matchRampRoute("GET", ["v1", "parties", "me"])).toBeNull();
+    expect(matchRampRoute("POST", ["direct", "payments"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "prereg", "me"])).toBeNull();
+    expect(matchRampRoute("POST", ["direct", "destinations", DST, "confirm"])).toBeNull();
+    expect(matchRampRoute("DELETE", ["direct", "withdrawals"])).toBeNull();
+    expect(matchRampRoute("DELETE", ["direct", "deposits", "dep_01j9z3k8q2m4n6p8r0s2t4v6w8"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "parties"])).toBeNull();
+    expect(matchRampRoute("POST", ["direct", "parties", "me"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "destinations", "dst_bad"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "destinations", "..", "consumer"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "parties%2Fme"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct/parties/me"])).toBeNull();
     expect(matchRampRoute("GET", [])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "withdrawals", DST])).toBeNull();
-    expect(matchRampRoute("GET", ["v1", "quotes"])).toBeNull();
-    expect(matchRampRoute("POST", ["v1", "p2p", "offramp", "quote"])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "withdrawals", DST])).toBeNull();
+    expect(matchRampRoute("GET", ["direct", "quotes"])).toBeNull();
+    expect(matchRampRoute("POST", ["direct", "p2p", "offramp", "quote"])).toBeNull();
   });
 
   it("forwards only the query parameters a route lists", () => {
-    const route = matchRampRoute("GET", ["v1", "document-types"])!;
+    const route = matchRampRoute("GET", ["direct", "document-types"])!;
     const search = new URLSearchParams("country=COL&party_type=individual&evil=1");
     expect(forwardedQuery(route, search)).toBe("?country=COL&party_type=individual");
-    const me = matchRampRoute("GET", ["v1", "parties", "me"])!;
+    const me = matchRampRoute("GET", ["direct", "parties", "me"])!;
     expect(forwardedQuery(me, search)).toBe("");
-    const keys = matchRampRoute("GET", ["v1", "destinations"])!;
+    const keys = matchRampRoute("GET", ["direct", "destinations"])!;
     expect(forwardedQuery(keys, new URLSearchParams("include_disabled=true&x=1"))).toBe(
       "?include_disabled=true",
     );
@@ -105,7 +107,7 @@ describe("ramp relay", () => {
     const f = upstream(200, { party: { id: "pty_x" } });
     const res = await proxyRampRequest(request(), deps(f));
     const { url, headers, init } = sent(f);
-    expect(url).toBe("https://api.ramp.tucop.xyz/v1/parties/me");
+    expect(url).toBe("https://api.ramp.tucop.xyz/direct/parties/me");
     expect(headers["X-TuCOPRamp-Key"]).toBe(KEY);
     expect(headers["TuCOPRamp-Version"]).toBe(RAMP_API_VERSION);
     expect(headers["X-TuCOPRamp-Party-Session"]).toBe("tps_session");
@@ -118,7 +120,7 @@ describe("ramp relay", () => {
   it("adds an Idempotency-Key to POSTs, but not to the session calls", async () => {
     const f = upstream(201, { party: {} });
     await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "parties"], body: '{"type":"individual"}' }),
+      request({ method: "POST", segments: ["direct", "parties"], body: '{"type":"individual"}' }),
       deps(f),
     );
     expect(sent(f).headers["Idempotency-Key"]).toBe("6f1c1a2e-1111-4222-8333-444455556666");
@@ -127,7 +129,7 @@ describe("ramp relay", () => {
     await proxyRampRequest(
       request({
         method: "POST",
-        segments: ["v1", "sessions", "email-otp"],
+        segments: ["direct", "sessions", "email-otp"],
         body: '{"email":"a@b.co"}',
         sessionToken: "tps_session",
       }),
@@ -139,7 +141,7 @@ describe("ramp relay", () => {
 
   it("reuses the page's Idempotency-Key for a retried action, and only a UUID", async () => {
     const key = "0b6c2f9e-3a41-4d7e-9c55-1f2e3d4c5b6a";
-    const post = { method: "POST", segments: ["v1", "withdrawals"], body: "{}" };
+    const post = { method: "POST", segments: ["direct", "withdrawals"], body: "{}" };
     const f = upstream(201, {});
     await proxyRampRequest(request({ ...post, idempotencyKey: key.toUpperCase() }), deps(f));
     expect(sent(f).headers["Idempotency-Key"]).toBe(key);
@@ -150,7 +152,7 @@ describe("ramp relay", () => {
     }
     const h = upstream(202, {});
     await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "sessions", "email-otp"], body: "{}", idempotencyKey: key }),
+      request({ method: "POST", segments: ["direct", "sessions", "email-otp"], body: "{}", idempotencyKey: key }),
       deps(h),
     );
     expect(sent(h).headers["Idempotency-Key"]).toBeUndefined();
@@ -166,7 +168,7 @@ describe("ramp relay", () => {
     const res = await proxyRampRequest(
       request({
         method: "POST",
-        segments: ["v1", "sessions", "email-otp", "verify"],
+        segments: ["direct", "sessions", "email-otp", "verify"],
         body: '{"email":"a@b.co","code":"123456"}',
         sessionToken: null,
       }),
@@ -190,7 +192,7 @@ describe("ramp relay", () => {
   it("caps the cookie at the session's own expiry", async () => {
     const f = upstream(201, { token: "tps_t", expires_at: "2026-10-11T12:20:00Z" });
     const res = await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "sessions", "email-otp", "verify"], body: "{}" }),
+      request({ method: "POST", segments: ["direct", "sessions", "email-otp", "verify"], body: "{}" }),
       deps(f),
     );
     expect(res.cookies[0]).toContain("Max-Age=1200");
@@ -207,7 +209,7 @@ describe("ramp relay", () => {
     const body = { status: 429, code: "rate_limited_email", detail: "Too many" };
     const f = upstream(429, body, { "retry-after": "60" });
     const res = await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "sessions", "email-otp"], body: "{}" }),
+      request({ method: "POST", segments: ["direct", "sessions", "email-otp"], body: "{}" }),
       deps(f),
     );
     expect(res.status).toBe(429);
@@ -217,25 +219,25 @@ describe("ramp relay", () => {
 
   it("does not call the ramp for a refused path, a missing session or a cross-site POST", async () => {
     const f = upstream(200, {});
-    expect((await proxyRampRequest(request({ segments: ["v1", "consumer"] }), deps(f))).status).toBe(404);
+    expect((await proxyRampRequest(request({ segments: ["direct", "consumer"] }), deps(f))).status).toBe(404);
     expect((await proxyRampRequest(request({ sessionToken: null }), deps(f))).status).toBe(401);
     const crossSite = await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "parties"], body: "{}", origin: "https://evil.example" }),
+      request({ method: "POST", segments: ["direct", "parties"], body: "{}", origin: "https://evil.example" }),
       deps(f),
     );
     expect(crossSite.status).toBe(403);
     const fetchSite = await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "parties"], body: "{}", fetchSite: "cross-site" }),
+      request({ method: "POST", segments: ["direct", "parties"], body: "{}", fetchSite: "cross-site" }),
       deps(f),
     );
     expect(fetchSite.status).toBe(403);
     const noOrigin = await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "parties"], body: "{}", origin: null }),
+      request({ method: "POST", segments: ["direct", "parties"], body: "{}", origin: null }),
       deps(f),
     );
     expect(noOrigin.status).toBe(403);
     const crossDelete = await proxyRampRequest(
-      request({ method: "DELETE", segments: ["v1", "destinations", DST], origin: "https://evil.example" }),
+      request({ method: "DELETE", segments: ["direct", "destinations", DST], origin: "https://evil.example" }),
       deps(f),
     );
     expect(crossDelete.status).toBe(403);
@@ -245,12 +247,12 @@ describe("ramp relay", () => {
   it("removes a key with DELETE, with the session and no body or Idempotency-Key", async () => {
     const f = vi.fn(async () => new Response(null, { status: 204 }));
     const res = await proxyRampRequest(
-      request({ method: "DELETE", segments: ["v1", "destinations", DST] }),
+      request({ method: "DELETE", segments: ["direct", "destinations", DST] }),
       deps(f as unknown as ReturnType<typeof upstream>),
     );
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     const headers = init.headers as Record<string, string>;
-    expect(url).toBe(`https://api.ramp.tucop.xyz/v1/destinations/${DST}`);
+    expect(url).toBe(`https://api.ramp.tucop.xyz/direct/destinations/${DST}`);
     expect(init.method).toBe("DELETE");
     expect(init.body).toBeUndefined();
     expect(headers["Idempotency-Key"]).toBeUndefined();
@@ -263,7 +265,7 @@ describe("ramp relay", () => {
     const res = await signOutRampSession(request(), deps(f as unknown as ReturnType<typeof upstream>));
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     const headers = init.headers as Record<string, string>;
-    expect(url).toBe("https://api.ramp.tucop.xyz/v1/sessions/current");
+    expect(url).toBe("https://api.ramp.tucop.xyz/direct/sessions/current");
     expect(init.method).toBe("DELETE");
     expect(init.body).toBeUndefined();
     expect(headers["X-TuCOPRamp-Key"]).toBe(KEY);
@@ -310,7 +312,7 @@ describe("ramp relay", () => {
     const f = upstream(200, {});
     for (const body of ["not json", "[1,2]", '"text"', "null"]) {
       const res = await proxyRampRequest(
-        request({ method: "POST", segments: ["v1", "parties"], body }),
+        request({ method: "POST", segments: ["direct", "parties"], body }),
         deps(f),
       );
       expect(res.status).toBe(400);
@@ -327,7 +329,7 @@ describe("ramp relay", () => {
     await proxyRampRequest(
       request({
         method: "POST",
-        segments: ["v1", "sessions", "email-otp"],
+        segments: ["direct", "sessions", "email-otp"],
         body: "{}",
         clientIp: "2800:e2:2780:1a3::5",
       }),
@@ -358,7 +360,7 @@ describe("ramp relay", () => {
     });
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await proxyRampRequest(
-      request({ method: "POST", segments: ["v1", "parties"], body: '{"document_number":"1017123456"}' }),
+      request({ method: "POST", segments: ["direct", "parties"], body: '{"document_number":"1017123456"}' }),
       deps(f as unknown as ReturnType<typeof upstream>),
     );
     expect(res.status).toBe(502);

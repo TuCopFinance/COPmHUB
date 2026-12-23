@@ -64,7 +64,7 @@ export function isOfframpEnabled(source: Source = process.env): boolean {
 }
 
 /**
- * Buying USDC with pesos (/v1/deposits), behind its own flag so it can be
+ * Buying USDC with pesos (/direct/deposits), behind its own flag so it can be
  * turned on separately from the off-ramp. Read per request on /offramp; the
  * static legal pages read it at build time.
  */
